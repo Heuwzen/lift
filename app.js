@@ -64,6 +64,18 @@
     return null;
   }
 
+  /* The next open set after one he logged: the rest of the same exercise, then the exercises below it, then the
+     ones above he skipped. Never back to the top of the list while later work is open. */
+  function nextAfter(rec, sKey, exId) {
+    var list = exList(sKey), at = 0;
+    for (var x = 0; x < list.length; x++) if (list[x].id === exId) at = x;
+    for (var k = 0; k < list.length; k++) {
+      var ex = list[(at + k) % list.length], e = entry(rec, sKey, ex);
+      for (var i = 0; i < e.sets.length; i++) if (!e.sets[i].done) return { ex: ex.id, i: i };
+    }
+    return null;
+  }
+
   /* ---------- header text ---------- */
   function updatedText() {
     if (!C || !C.written) return { t: 'No update yet', old: true };
@@ -292,8 +304,8 @@
     o.rec.start = o.rec.start || now;
     o.rec.end = now;
     touch(o.rec, o.ex, o.e); save(o.rec);
-    manual = null;
-    var next = openSet(o.rec, o.sKey);
+    var next = nextAfter(o.rec, o.sKey, exId);
+    manual = next;   // stay where he is working: a machine taken means he logs out of order (Arda, 9 Dec)
     if (!wasDone && next) {
       var idx = exList(o.sKey).indexOf(o.ex);
       T = { end: now + (idx < 2 ? C.plan.rest.first : C.plan.rest.other) * 1000, total: idx < 2 ? C.plan.rest.first : C.plan.rest.other };
