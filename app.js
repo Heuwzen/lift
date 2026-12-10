@@ -211,7 +211,7 @@
       C.plan.sessions[k].ex.forEach(function (ex) {
         if (seen[ex.id]) return;
         seen[ex.id] = 1;
-        var list = L.historyOf(C, locals(), ex.id, null).slice(0, 5);
+        var list = L.historyOf(C, locals(), ex, null).slice(0, 5);
         h += '<div class="card block"><h2>' + esc(ex.name) + '</h2>' + (list.length ? '<ul class="hlist">' + list.map(function (x) {
           return '<li>' + lastText(x) + '<span>' + L.dayLabel(x.date) + (x.choice ? ', ' + esc(x.choice.toLowerCase()) : '') + (x.local ? ', on this phone' : '') + (x.note ? '<br>' + esc(x.note) : '') + '</span></li>';
         }).join('') + '</ul>' : '<p class="empty">Not done yet.</p>') + '</div>';
