@@ -1,11 +1,11 @@
 /* Lift: the screens. Rules live in logic.js; the look in style.css (design/DESIGN.md, look B).
    Storage (this phone only): lift.data = the last content file, lift.sessions = sessions logged here,
-   lift.timer = the running rest timer. Nothing is sent anywhere except the report he sends to Telegram himself. */
+   lift.timer = the running rest timer, lift.day = the day picked in the week strip (until the gym day ends). Nothing is sent anywhere except the report he sends to Telegram himself. */
 (function () {
   'use strict';
   var L = window.LiftLogic;
   var $ = function (id) { return document.getElementById(id); };
-  var K = { data: 'lift.data', sess: 'lift.sessions', timer: 'lift.timer' };
+  var K = { data: 'lift.data', sess: 'lift.sessions', timer: 'lift.timer', day: 'lift.day' };
   function rd(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -18,6 +18,10 @@
   var S = rd(K.sess) || {};           // sessions on this phone, by "date|session"
   var T = rd(K.timer);                // {end, total}
   var view = { tab: 'today', day: L.todayKey() };
+  /* A day he picked in the week strip holds until the gym day ends, even when he locks the phone or switches
+     apps and iOS reloads the page (Arda, 13 Dec: picked Pull B, the app jumped back to today on every return). */
+  (function () { var p = rd(K.day); if (p && p.on === L.todayKey() && p.day) view.day = p.day; })();
+  function pickDay(k) { view.day = k; wr(K.day, { day: k, on: L.todayKey() }); }
   var manual = null;                  // a set he tapped open: {ex, i}
   var editing = null;                 // a stepper value being typed: {ex, i, f}
   var noteOpen = {};
@@ -328,7 +332,7 @@
 
   $('main').addEventListener('click', function (ev) {
     var day = ev.target.closest('[data-day]');
-    if (day) { view.day = day.dataset.day; manual = null; render(); window.scrollTo(0, 0); return; }
+    if (day) { pickDay(day.dataset.day); manual = null; render(); window.scrollTo(0, 0); return; }
     var a = ev.target.closest('[data-act]');
     if (!a) return;
     var act = a.dataset.act, exId = a.dataset.ex, i = +a.dataset.i, o;
@@ -375,7 +379,7 @@
   $('tabs').addEventListener('click', function (ev) {
     var a = ev.target.closest('[data-tab]');
     if (!a) return;
-    if (a.dataset.tab === 'today' && view.tab === 'today') view.day = today();
+    if (a.dataset.tab === 'today' && view.tab === 'today') pickDay(today());
     view.tab = a.dataset.tab; render(); window.scrollTo(0, 0);
   });
   window.addEventListener('scroll', mini, { passive: true });
@@ -430,7 +434,8 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
-    if (view.day < today() && view.tab === 'today') view.day = today();
+    var p = rd(K.day);
+    if (!(p && p.on === today()) && view.day !== today()) view.day = today();   // a new gym day: back to today
     T = rd(K.timer); render(true); load(false);
   });
   /* Reopened mid-session: bring the next set into view. */
