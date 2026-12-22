@@ -205,7 +205,7 @@
     if (mine.length) {
       h += '<div class="card block"><h2>On this phone</h2><ul class="hlist">' + mine.slice(0, 8).map(function (r) {
         var inV = logged.indexOf(r.date) >= 0;
-        return '<li>' + esc(C.plan.sessions[r.s].name) + ', ' + L.dayLabel(r.date) + '<span>' + (inV ? 'In the vault' : r.sent ? '<i>Sent, not in the vault yet</i>' : '<i>Not sent</i>') + '</span>' +
+        return '<li>' + esc((C.plan.sessions[r.s] || {}).name || r.s) + ', ' + L.dayLabel(r.date) + '<span>' + (inV ? 'In the vault' : r.sent ? '<i>Sent, not in the vault yet</i>' : '<i>Not sent</i>') + '</span>' +
           (inV ? '' : '<button class="btn ' + (r.sent ? 'plain' : 'go') + '" type="button" data-act="resend" data-k="' + esc(r.date + '|' + r.s) + '">' + (r.sent ? 'Send again' : 'Send') + '</button>') + '</li>';
       }).join('') + '</ul></div>';
     }
