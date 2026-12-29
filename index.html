@@ -7,18 +7,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lift">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E9F5FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101D30" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <title>Lift</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=sky">
+<link rel="icon" href="icon-192.png?v=sky">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11zM21.854 2.147l-10.94 10.939"/></symbol>
+  <symbol id="paper-plane" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11zM21.854 2.147l-10.94 10.939"/></symbol>
   <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -34,26 +34,16 @@
   <symbol id="plan" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
   <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></symbol>
   <symbol id="settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path stroke-width="4" d="M5 12h.1M12 12h.1M19 12h.1"/></symbol>
 </svg>
 
-<div class="mini" id="mini" aria-hidden="true"><span id="mini-l"></span><b id="mini-c"></b><span id="mini-r"></span></div>
 <main id="main"></main>
-
-<div class="fade" aria-hidden="true"></div>
-<div class="bottom">
-  <div class="dock" id="dock">
-    <div class="ring"><svg class="r" viewBox="0 0 42 42"><circle cx="21" cy="21" r="17.5" fill="none" stroke="var(--border)" stroke-width="5"/><circle id="ring" cx="21" cy="21" r="17.5" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 110"/></svg><span class="ic"><svg class="i"><use href="#timer"/></svg></span></div>
-    <div class="rest" aria-live="polite"><span class="s" id="dock-s">Sets</span><span class="t" id="dock-t">0</span></div>
-    <button class="btn finish" id="finish" type="button">Finish</button>
-  </div>
-  <nav class="tabs" id="tabs">
-    <a class="tab on" data-tab="today"><svg class="i"><use href="#today"/></svg>Today</a>
-    <a class="tab" data-tab="plan"><svg class="i"><use href="#plan"/></svg>Plan</a>
-    <a class="tab" data-tab="history"><svg class="i"><use href="#history"/></svg>History</a>
-    <a class="tab" data-tab="settings"><svg class="i"><use href="#settings"/></svg>Settings</a>
-  </nav>
-</div>
-<div id="layer"></div>
+<dialog id="layer" aria-labelledby="sheet-title"></dialog>
+<div id="announce" role="status"></div>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>

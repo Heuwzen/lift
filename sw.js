@@ -1,28 +1,19 @@
-// Lift offline cache. A gym has weak signal, so the app itself opens from the cache at once and refreshes in the
-// background (a new version shows on the next open). data.json is not cached here: app.js keeps the last sealed
-// copy in the phone's storage, shows it at once and fetches a newer one behind it.
-const CACHE = 'lift-c2950e730a';
-const ASSETS = ['./', './index.html', './style.css', './logic.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// Install each app version as a unit. The rolling data lives in lift.data.
+const CACHE = 'lift-b0c391926c';
+const ASSETS = ['./', './index.html', './style.css', './logic.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './images/bar.webp', './images/cable.webp', './images/db.webp', './images/fly.webp', './images/incline.webp', './images/lat.webp', './images/legcurl.webp', './images/legpress.webp', './images/medal.webp', './images/press.webp', './images/rope.webp', './images/row.webp'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(path => new Request(path, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('lift-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-const keep = (req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
-const mine = req => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true }));
+
+// Never mix markup or scripts from different versions when the signal drops.
+const files = new Set(ASSETS.map(path => new URL(path, self.registration.scope).pathname));
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.endsWith('/data.json')) return;
-  if (req.mode === 'navigate') {
-    const net = fetch(req).then(r => keep('./index.html', r));
-    e.waitUntil(net.catch(() => {}));
-    e.respondWith(mine('./index.html').then(hit => hit || net));
-  } else if (url.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    const net = fetch(req).then(r => keep(req, r));
-    e.waitUntil(net.catch(() => {}));
-    e.respondWith(mine(req).then(hit => hit || net));
-  }
+  if (req.method !== 'GET' || url.origin !== location.origin || !files.has(url.pathname)) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(req, {ignoreSearch:true})).then(hit => hit || fetch(req)));
 });
